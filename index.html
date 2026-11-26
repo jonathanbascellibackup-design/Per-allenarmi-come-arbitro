@@ -3,544 +3,551 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VAR Trainer - Simulatore Arbitrale Calcio</title>
+  <title>Fischietto Trainer — Simulatore Arbitrale Calcio</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
+      --bg: #0b1120;
+      --card: #1e293b;
+      --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #3b82f6;
-      --fallo: #ef4444;
-      --distrattore: #f59e0b;
-      --success: #10b981;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #38bdf8;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
     }
 
     header {
-      background: var(--panel);
-      padding: 15px 25px;
-      border-bottom: 1px solid #334155;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
-      gap: 15px;
-      align-items: center;
       justify-content: space-between;
-    }
-
-    h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
-    
-    .api-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 12px;
     }
 
-    input, select, button {
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid #475569;
+    h1 { margin: 0; font-size: 1.2rem; }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       background: #0f172a;
-      color: var(--text);
-      font-size: 0.9rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
     }
 
-    button {
-      background: var(--accent);
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s;
+    .score-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
     }
-    button:hover { opacity: 0.9; }
-    button.btn-fallo { background: var(--fallo); }
-    button.btn-distrattore { background: var(--distrattore); color: #000; }
-    button.btn-secondary { background: #475569; }
 
     main {
-      display: grid;
-      grid-template-columns: 1fr 350px;
-      gap: 20px;
-      padding: 20px;
-      flex: 1;
-      max-width: 1400px;
+      max-width: 1100px;
       width: 100%;
-      margin: 0 auto;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
     }
 
-    @media (max-width: 950px) {
+    @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
     }
 
-    .video-section {
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 14px;
     }
 
-    .player-wrapper {
+    .sim-screen {
       position: relative;
-      width: 100%;
-      padding-bottom: 56.25%; /* 16:9 */
-      background: #000;
+      background: #14532d;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.18) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 80px 45px;
+      height: 320px;
       border-radius: 10px;
       overflow: hidden;
-      border: 2px solid #334155;
+      border: 2px solid #166534;
     }
 
-    #player {
+    .player-dot {
       position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-    }
-
-    /* OVERLAY SPIEGAZIONE A +4 SECONDI */
-    #overlay-spiegazione {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(4px);
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 30px;
-      text-align: center;
-      z-index: 10;
-    }
-
-    .badge {
-      padding: 6px 16px;
-      border-radius: 20px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
       font-weight: 800;
-      font-size: 0.95rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 15px;
-    }
-    .badge.FALLO { background: var(--fallo); color: white; }
-    .badge.DISTRATTORE { background: var(--distrattore); color: black; }
-
-    #overlay-titolo {
-      font-size: 1.6rem;
-      margin: 0 0 12px 0;
+      font-size: 0.75rem;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      transition: left 0.08s linear, top 0.08s linear;
     }
 
-    #overlay-descrizione {
-      font-size: 1.1rem;
-      color: #cbd5e1;
-      max-width: 600px;
-      line-height: 1.5;
-      margin-bottom: 25px;
+    .p-a { background: #ef4444; color: #fff; }
+    .p-b { background: #3b82f6; color: #fff; }
+    .ball-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #000;
+      transform: translate(-50%, -50%);
+      transition: left 0.08s linear, top 0.08s linear;
     }
 
-    /* BARRA CONTROLLI CATTURA RAPIDA */
-    .controls-box {
-      background: var(--panel);
-      padding: 15px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-    }
-
-    .controls-header {
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      color: var(--muted);
+      pointer-events: none;
     }
 
-    .quick-buttons {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+    .pill {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.15);
     }
 
-    /* MODALE INSERIMENTO NOTA */
-    #modal-nota {
+    .window-alert {
+      background: rgba(245, 158, 11, 0.95);
+      color: #000;
+      font-weight: 800;
       display: none;
-      margin-top: 15px;
-      padding-top: 15px;
-      border-top: 1px solid #334155;
-      flex-direction: column;
-      gap: 10px;
     }
 
-    /* SIDEBAR EPISODI */
-    .sidebar {
-      background: var(--panel);
+    .feedback-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--info);
       border-radius: 10px;
-      padding: 15px;
-      border: 1px solid #334155;
+      padding: 14px;
+      min-height: 92px;
+    }
+
+    .feedback-box.ok { border-left-color: var(--accent); }
+    .feedback-box.err { border-left-color: var(--danger); }
+    .feedback-box.warn { border-left-color: var(--warn); }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-text {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-whistle {
+      background: var(--warn);
+      color: #000;
+      font-size: 1.05rem;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .btn-start { background: var(--accent); color: #052e16; }
+    .btn-ghost { background: #334155; color: var(--text); }
+
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 80vh;
-      overflow-y: auto;
     }
 
-    .episodio-card {
+    .rule-item {
       background: #0f172a;
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 8px;
-      border-left: 4px solid var(--accent);
-      cursor: pointer;
-      transition: transform 0.1s;
+      font-size: 0.86rem;
+      line-height: 1.4;
     }
-    .episodio-card:hover { transform: translateX(3px); }
-    .episodio-card.FALLO { border-left-color: var(--fallo); }
-    .episodio-card.DISTRATTORE { border-left-color: var(--distrattore); }
 
-    .ep-header {
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
       display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      font-weight: bold;
-      margin-bottom: 5px;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
     }
-    .ep-desc { font-size: 0.85rem; color: var(--muted); }
-    .status-bar { font-size: 0.85rem; color: var(--success); }
+
+    .log-entry {
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border-left: 3px solid var(--muted);
+    }
+
+    canvas.motion-preview {
+      width: 100%;
+      height: 110px;
+      background: #000;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚽ VAR Trainer — Preparazione Arbitro</h1>
-  <div class="api-bar">
-    <input type="password" id="yt-api-key" placeholder="YouTube API Key..." title="Salvata nel tuo browser">
-    <select id="query-preset">
-      <option value="UEFA referee clips fouls">UEFA Referee Clips</option>
-      <option value="quiz arbitrale calcio falli">Quiz Arbitrale Calcio</option>
-      <option value="sintesi calcio dilettanti">Partite Dilettanti (Real-time)</option>
-      <option value="football referee decision test">Referee Decision Test</option>
-    </select>
-    <button onclick="pescaNuovoVideo()">🎲 Pesca Video da YouTube</button>
+  <h1>⚽ Fischietto Trainer — Finestra 4 Secondi</h1>
+  <div class="score-box">
+    <span>Punteggio</span>
+    <span id="score" class="score-val">0</span>
+    <button class="btn-ghost" style="padding:6px 10px; font-size:0.8rem;" onclick="resetGame()">Reset</button>
   </div>
 </header>
 
 <main>
-  <div class="video-section">
-    <div class="player-wrapper">
-      <div id="player"></div>
-      
-      <!-- SCHEDA DI PAUSA AUTOMATICA (+4s) -->
-      <div id="overlay-spiegazione">
-        <span id="overlay-badge" class="badge">FALLO</span>
-        <h2 id="overlay-titolo">Calcio di punizione diretto</h2>
-        <p id="overlay-descrizione">Descrizione tecnica dell'episodio.</p>
-        <div style="display: flex; gap: 10px;">
-          <button class="btn-secondary" onclick="rivediEpisodio()">↺ Rivedi (3s prima)</button>
-          <button onclick="riprendiVideo()">▶ Continua Video</button>
-        </div>
+  <section class="stage">
+    <div class="sim-screen" id="arena">
+      <div class="hud-top">
+        <span class="pill" id="clock">Tempo: 00.0s</span>
+        <span class="pill window-alert" id="foul-window">FINESTRA FALLO: 4.0s</span>
       </div>
+      <div class="player-dot p-a" id="pA">R</div>
+      <div class="player-dot p-b" id="pB">B</div>
+      <div class="ball-dot" id="ball"></div>
     </div>
 
-    <div class="controls-box">
-      <div class="controls-header">
-        <span><strong>Modalità Mappatura Rapida:</strong> Mentre guardi un video pescato, segna l'episodio (o usa tasti <code>F</code> / <code>D</code>)</span>
-        <span id="timer-display">00:00</span>
-      </div>
-      <div class="quick-buttons">
-        <button class="btn-fallo" onclick="preparaEpisodio('FALLO')">🟥 Segna FALLO [Tasto F]</button>
-        <button class="btn-distrattore" onclick="preparaEpisodio('DISTRATTORE')">🟨 Segna DISTRATTORE [Tasto D]</button>
-        <button class="btn-secondary" onclick="resetEpisodiVisti()">🔄 Riavvia Test su questo video</button>
-      </div>
+    <div class="actions">
+      <button class="btn-start" onclick="startSession()">▶ Avvia / Prossima Azione</button>
+      <button class="btn-whistle" onclick="blowWhistle()">🎺 FISCHIA ORA [Spazio]</button>
+    </div>
 
-      <!-- Form rapido per salvare la descrizione -->
-      <div id="modal-nota">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="label-nuovo-ep">Nuovo Episodio</strong>
-          <small style="color:var(--muted)">La pausa scatterà automaticamente 4 secondi dopo il contatto</small>
-        </div>
-        <select id="input-titolo">
-          <option value="Calcio di punizione diretto - Negligenza">Calcio di punizione diretto - Negligenza (Solo fallo)</option>
-          <option value="Calcio di punizione diretto - Imprudenza (Ammonizione)">Calcio di punizione diretto - Imprudenza (Ammonizione)</option>
-          <option value="Calcio di punizione diretto - Vigoria sproporzionata (Espulsione)">Vigoria sproporzionata / Grave fallo di gioco (Espulsione)</option>
-          <option value="Calcio di rigore">Calcio di rigore</option>
-          <option value="Calcio di punizione indiretto / Fuorigioco">Calcio di punizione indiretto / Fuorigioco</option>
-          <option value="Distrattore - Contatto regolare spalla contro spalla">Distrattore - Contatto regolare spalla contro spalla</option>
-          <option value="Distrattore - Intervento pulito sul pallone">Distrattore - Intervento pulito sul pallone</option>
-          <option value="Distrattore - Simulazione / Accentuazione caduta">Distrattore - Simulazione / Accentuazione caduta</option>
-        </select>
-        <input type="text" id="input-desc" placeholder="Breve spiegazione tecnica (es. Il difensore tocca prima la palla poi l'uomo...)">
-        <div style="display:flex; gap:10px;">
-          <button onclick="salvaEpisodio()">💾 Salva Episodio</button>
-          <button class="btn-secondary" onclick="chiudiFormNota()">Annulla</button>
-        </div>
+    <div class="feedback-box" id="feedback">
+      <div class="feedback-title">Pronto a fischiare?</div>
+      <div class="feedback-text">
+        Premi <strong>Avvia / Prossima Azione</strong>. Quando avviene un fallo hai <strong>4 secondi</strong> per fischiare (<code>Spazio</code> o pulsante giallo).
+        <br>• Fallo preso entro 4s: <strong>+1 punto</strong>
+        <br>• Fallo perso dopo 4s: <strong>-1 punto</strong>
+        <br>• Fischio a vuoto (nessun fallo): <strong>-2 punti</strong> + spiegazione del perché in quei 4 secondi non c'era fallo.
       </div>
     </div>
-    <div id="status-msg" class="status-bar"></div>
-  </div>
+  </section>
 
-  <!-- ELENCO EPISODI DEL VIDEO CORRENTE -->
   <aside class="sidebar">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>📋 Episodi nel video</strong>
-      <button class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="cancellaEpisodiVideo()">Svuota</button>
+    <strong>Regole punteggio</strong>
+    <div class="rule-item">
+      <strong style="color:var(--accent)">+1 punto:</strong> Fischi entro 4 secondi da un fallo reale.
     </div>
-    <p style="font-size:0.8rem; color:var(--muted); margin:0;">
-      Il video andrà in pausa automaticamente <strong>4 secondi dopo</strong> ciascuno di questi istanti. Clicca su un episodio per saltarci.
-    </p>
-    <div id="lista-episodi"></div>
+    <div class="rule-item">
+      <strong style="color:var(--danger)">-1 punto:</strong> Lasci scadere i 4 secondi su un fallo senza fischiare.
+    </div>
+    <div class="rule-item">
+      <strong style="color:var(--warn)">-2 punti:</strong> Fischi quando non c'è fallo; ti spiega perché nei 4s successivi non era fallo.
+    </div>
+
+    <strong>Sensore pixel (movimento canvas)</strong>
+    <canvas id="motionCanvas" class="motion-preview" width="280" height="110"></canvas>
+    <small style="color:var(--muted); line-height:1.35;">
+      Rileva spostamenti di pixel nell'arena locale. Non può leggere un <code>&lt;iframe&gt;</code> esterno di YouTube né giudicare il regolamento.
+    </small>
+
+    <strong>Cronologia</strong>
+    <div class="log-list" id="log"></div>
   </aside>
 </main>
 
-<!-- CARICAMENTO YOUTUBE IFRAME API -->
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-  const DEFAULT_API_KEY = 'AIzaSyBVQ35D795EfrdKe2VHbhwOnHPKMkkVpLQ';
-
-  let player;
-  let currentVideoId = '2v2K7kO8o5E';
-  let episodiCorrente = [];
-  let ultimoEpisodioAttivato = null;
-  let tempTimestamp = 0;
-  let tempTipo = 'FALLO';
-
-  const databasePredefinito = {
-    '2v2K7kO8o5E': [
-      { id: 1, secondo: 10, tipo: 'FALLO', titolo: 'Imprudenza - Ammonizione', descrizione: 'Intervento in ritardo con piede a martello sulla caviglia dell\'avversario.', visto: false },
-      { id: 2, secondo: 24, tipo: 'DISTRATTORE', titolo: 'Contatto regolare', descrizione: 'Normalissimo contrasto di gioco spalla contro spalla mentre entrambi contendono il pallone.', visto: false },
-      { id: 3, secondo: 38, tipo: 'FALLO', titolo: 'Calcio di punizione diretto', descrizione: 'Trattenuta evidente che impedisce la ripartenza dell\'attaccante.', visto: false }
-    ]
-  };
-
-  // Inizializza API key da localStorage o usa quella preconfigurata
-  const apiInput = document.getElementById('yt-api-key');
-  const savedKey = localStorage.getItem('yt_api_key');
-  if (!savedKey) {
-    localStorage.setItem('yt_api_key', DEFAULT_API_KEY);
-  }
-  apiInput.value = localStorage.getItem('yt_api_key') || DEFAULT_API_KEY;
-  apiInput.addEventListener('change', (e) => {
-    localStorage.setItem('yt_api_key', e.target.value.trim());
-  });
-
-  function onYouTubeIframeAPIReady() {
-    const savedVideos = JSON.parse(localStorage.getItem('arbitro_db') || '{}');
-    const allIds = Object.keys({...databasePredefinito, ...savedVideos});
-    currentVideoId = allIds[0] || '2v2K7kO8o5E';
-
-    player = new YT.Player('player', {
-      height: '100%',
-      width: '100%',
-      videoId: currentVideoId,
-      playerVars: { 'rel': 0, 'modestbranding': 1 },
-      events: {
-        'onReady': onPlayerReady
-      }
-    });
-  }
-
-  function onPlayerReady() {
-    caricaEpisodiPerVideo(currentVideoId);
-    setInterval(controllaTimeline, 100);
-  }
-
-  // MOTORE PRINCIPALE: PAUSA A +4 SECONDI
-  function controllaTimeline() {
-    if (!player || typeof player.getCurrentTime !== 'function') return;
-    
-    const tempo = player.getCurrentTime();
-    document.getElementById('timer-display').innerText = formattaSecondi(tempo);
-
-    if (player.getPlayerState() === YT.PlayerState.PLAYING) {
-      const ep = episodiCorrente.find(e => !e.visto && tempo >= (e.secondo + 4) && tempo <= (e.secondo + 5.5));
-      
-      if (ep) {
-        ep.visto = true;
-        ultimoEpisodioAttivato = ep;
-        player.pauseVideo();
-        mostraOverlay(ep);
-        aggiornaSidebar();
-      }
+  const SCENARIOS = [
+    {
+      hasFoul: true,
+      foulAt: 2.2,
+      foulReason: "Fallo diretto: il difensore blu interviene in ritardo sulla caviglia senza toccare il pallone.",
+      noFoulReason: ""
+    },
+    {
+      hasFoul: false,
+      foulAt: null,
+      foulReason: "",
+      noFoulReason: "Nessun fallo in questi 4 secondi: contrasto spalla contro spalla leale mentre entrambi contendono il pallone."
+    },
+    {
+      hasFoul: true,
+      foulAt: 1.8,
+      foulReason: "Fallo diretto (trattenuta): il giocatore blu trattiene vistosamente la maglia rallentando la corsa.",
+      noFoulReason: ""
+    },
+    {
+      hasFoul: false,
+      foulAt: null,
+      foulReason: "",
+      noFoulReason: "Nessun fallo in questi 4 secondi: scivolata pulita sul pallone e l'attaccante cade per accentuare il contatto."
     }
-  }
+  ];
 
-  function mostraOverlay(ep) {
-    const overlay = document.getElementById('overlay-spiegazione');
-    const badge = document.getElementById('overlay-badge');
-    
-    badge.innerText = ep.tipo;
-    badge.className = 'badge ' + ep.tipo;
-    document.getElementById('overlay-titolo').innerText = ep.titolo;
-    document.getElementById('overlay-descrizione').innerText = ep.descrizione;
-    
-    overlay.style.display = 'flex';
-  }
+  let score = 0;
+  let simTime = 0;
+  let running = false;
+  let current = null;
+  let whistlePressedInWindow = false;
+  let missedFoulHandled = false;
+  let lastFrame = null;
+  let loopId = null;
 
-  function riprendiVideo() {
-    document.getElementById('overlay-spiegazione').style.display = 'none';
-    player.playVideo();
-  }
+  const pA = document.getElementById('pA');
+  const pB = document.getElementById('pB');
+  const ball = document.getElementById('ball');
+  const arena = document.getElementById('arena');
+  const motionCanvas = document.getElementById('motionCanvas');
+  const mCtx = motionCanvas.getContext('2d');
 
-  function rivediEpisodio() {
-    if (!ultimoEpisodioAttivato) return;
-    document.getElementById('overlay-spiegazione').style.display = 'none';
-    ultimoEpisodioAttivato.visto = false;
-    player.seekTo(Math.max(0, ultimoEpisodioAttivato.secondo - 3), true);
-    player.playVideo();
-  }
-
-  // PESCA VIDEO DA YOUTUBE TRAMITE API
-  async function pescaNuovoVideo() {
-    const apiKey = document.getElementById('yt-api-key').value.trim();
-    const query = document.getElementById('query-preset').value;
-    const status = document.getElementById('status-msg');
-
-    if (!apiKey) {
-      alert("Inserisci prima la tua YouTube Data API Key nella barra in alto!");
-      return;
-    }
-
-    status.innerText = "Ricerca clip su YouTube in corso...";
-    
+  // Suono fischietto sintetizzato (Web Audio API)
+  function playWhistleSound() {
     try {
-      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=15&q=${encodeURIComponent(query)}&type=video&videoEmbeddable=true&key=${apiKey}`;
-      const res = await fetch(url);
-      const data = await res.json();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2650, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(2950, ctx.currentTime + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(2550, ctx.currentTime + 0.22);
 
-      if (data.error) {
-        status.innerText = "Errore API YouTube: " + data.error.message;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch (_) {}
+  }
+
+  function updateScore(delta) {
+    score += delta;
+    const el = document.getElementById('score');
+    el.textContent = score;
+    el.style.color = score < 0 ? 'var(--danger)' : 'var(--accent)';
+  }
+
+  function addLog(text) {
+    const log = document.getElementById('log');
+    const item = document.createElement('div');
+    item.className = 'log-entry';
+    item.textContent = text;
+    log.prepend(item);
+  }
+
+  function setFeedback(type, title, text) {
+    const box = document.getElementById('feedback');
+    box.className = `feedback-box ${type}`;
+    box.querySelector('.feedback-title').textContent = title;
+    box.querySelector('.feedback-text').innerHTML = text;
+  }
+
+  function startSession() {
+    current = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
+    simTime = 0;
+    running = true;
+    whistlePressedInWindow = false;
+    missedFoulHandled = false;
+    document.getElementById('foul-window').style.display = 'none';
+    setFeedback('', 'Azione in corso...', 'Osserva l’azione e preparati a fischiare entro 4 secondi se vedi un fallo.');
+    if (loopId) cancelAnimationFrame(loopId);
+    lastFrame = performance.now();
+    loopId = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if (!running) return;
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    simTime += dt;
+
+    document.getElementById('clock').textContent = `Tempo: ${simTime.toFixed(1)}s`;
+    animateActors(simTime);
+    updatePixelSensor();
+
+    const winEl = document.getElementById('foul-window');
+
+    if (current.hasFoul) {
+      const endWindow = current.foulAt + 4.0;
+      if (simTime >= current.foulAt && simTime <= endWindow && !whistlePressedInWindow) {
+        const rem = Math.max(0, endWindow - simTime).toFixed(1);
+        winEl.textContent = `FINESTRA FALLO: ${rem}s`;
+        winEl.style.display = 'inline-block';
+      } else {
+        winEl.style.display = 'none';
+      }
+
+      if (simTime > endWindow && !whistlePressedInWindow && !missedFoulHandled) {
+        missedFoulHandled = true;
+        running = false;
+        updateScore(-1);
+        setFeedback('err', 'Fallo mancato (-1 punto)', `I 4 secondi sono scaduti senza fischio. ${current.foulReason}`);
+        addLog(`-1 pt: fallo mancato a ${current.foulAt.toFixed(1)}s`);
         return;
       }
+    }
 
-      if (data.items && data.items.length > 0) {
-        const randomVideo = data.items[Math.floor(Math.random() * data.items.length)];
-        currentVideoId = randomVideo.id.videoId;
-        
-        document.getElementById('overlay-spiegazione').style.display = 'none';
-        player.loadVideoById(currentVideoId);
-        caricaEpisodiPerVideo(currentVideoId);
-        status.innerText = `Caricato: "${randomVideo.snippet.title}" — Usa i tasti F (Fallo) o D (Distrattore) per mapparlo!`;
-      } else {
-        status.innerText = "Nessun video trovato per questa ricerca.";
+    if (simTime >= 7.0) {
+      running = false;
+      winEl.style.display = 'none';
+      if (!current.hasFoul) {
+        setFeedback('ok', 'Azione pulita completata', 'Hai resistito alla tentazione di fischiare: non c’era alcun fallo.');
+        addLog('0 pt: azione pulita gestita bene');
       }
-    } catch (err) {
-      status.innerText = "Errore di connessione: " + err.message;
-    }
-  }
-
-  // GESTIONE MAPPATURA RAPIDA (F / D)
-  function preparaEpisodio(tipo) {
-    if (!player) return;
-    player.pauseVideo();
-    tempTimestamp = Math.max(0, player.getCurrentTime() - 1);
-    tempTipo = tipo;
-
-    document.getElementById('label-nuovo-ep').innerText = 
-      `Nuovo ${tipo} al secondo ${formattaSecondi(tempTimestamp)} (Pausa scatterà a ${formattaSecondi(tempTimestamp + 4)})`;
-    document.getElementById('modal-nota').style.display = 'flex';
-    document.getElementById('input-desc').focus();
-  }
-
-  function salvaEpisodio() {
-    const titolo = document.getElementById('input-titolo').value;
-    const desc = document.getElementById('input-desc').value.trim() || "Valutazione tecnica dell'episodio.";
-
-    episodiCorrente.push({
-      id: Date.now(),
-      secondo: tempTimestamp,
-      tipo: tempTipo,
-      titolo: titolo,
-      descrizione: desc,
-      visto: true
-    });
-
-    episodiCorrente.sort((a, b) => a.secondo - b.secondo);
-    salvaDatabaseLocale();
-    aggiornaSidebar();
-    chiudiFormNota();
-    player.playVideo();
-  }
-
-  function chiudiFormNota() {
-    document.getElementById('modal-nota').style.display = 'none';
-    document.getElementById('input-desc').value = '';
-  }
-
-  // GESTIONE STORAGE E SIDEBAR
-  function caricaEpisodiPerVideo(videoId) {
-    const saved = JSON.parse(localStorage.getItem('arbitro_db') || '{}');
-    episodiCorrente = saved[videoId] || databasePredefinito[videoId] || [];
-    episodiCorrente.forEach(e => e.visto = false);
-    aggiornaSidebar();
-  }
-
-  function salvaDatabaseLocale() {
-    const saved = JSON.parse(localStorage.getItem('arbitro_db') || '{}');
-    saved[currentVideoId] = episodiCorrente;
-    localStorage.setItem('arbitro_db', JSON.stringify(saved));
-  }
-
-  function resetEpisodiVisti() {
-    episodiCorrente.forEach(e => e.visto = false);
-    aggiornaSidebar();
-    player.seekTo(0, true);
-    player.playVideo();
-  }
-
-  function cancellaEpisodiVideo() {
-    if (confirm("Vuoi cancellare tutti gli episodi salvati per questo video?")) {
-      episodiCorrente = [];
-      salvaDatabaseLocale();
-      aggiornaSidebar();
-    }
-  }
-
-  function aggiornaSidebar() {
-    const container = document.getElementById('lista-episodi');
-    container.innerHTML = '';
-
-    if (episodiCorrente.length === 0) {
-      container.innerHTML = '<p style="font-size:0.85rem; color:#64748b;">Nessun episodio salvato per questo video. Premi F o D mentre guardi per aggiungerne!</p>';
       return;
     }
 
-    episodiCorrente.forEach(ep => {
-      const div = document.createElement('div');
-      div.className = `episodio-card ${ep.tipo}`;
-      div.innerHTML = `
-        <div class="ep-header">
-          <span>${ep.tipo === 'FALLO' ? '🟥 FALLO' : '🟨 DISTRATTORE'}</span>
-          <span>Contatto: ${formattaSecondi(ep.secondo)} → Pausa: ${formattaSecondi(ep.secondo + 4)}</span>
-        </div>
-        <div style="font-weight:600; font-size:0.9rem; margin-bottom:3px;">${ep.titolo}</div>
-        <div class="ep-desc">${ep.descrizione}</div>
-      `;
-      div.onclick = () => {
-        ep.visto = false;
-        document.getElementById('overlay-spiegazione').style.display = 'none';
-        player.seekTo(Math.max(0, ep.secondo - 2), true);
-        player.playVideo();
-      };
-      container.appendChild(div);
-    });
+    loopId = requestAnimationFrame(tick);
   }
 
-  function formattaSecondi(sec) {
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  function blowWhistle() {
+    playWhistleSound();
+    if (!running || !current || whistlePressedInWindow) return;
+
+    if (current.hasFoul) {
+      const endWindow = current.foulAt + 4.0;
+      if (simTime >= current.foulAt && simTime <= endWindow) {
+        whistlePressedInWindow = true;
+        running = false;
+        document.getElementById('foul-window').style.display = 'none';
+        updateScore(+1);
+        setFeedback('ok', 'Fallo fischiato! (+1 punto)', `Ottimo tempismo (${(simTime - current.foulAt).toFixed(1)}s). ${current.foulReason}`);
+        addLog(`+1 pt: fallo preso in ${(simTime - current.foulAt).toFixed(1)}s`);
+      } else if (simTime < current.foulAt) {
+        whistlePressedInWindow = true;
+        running = false;
+        updateScore(-2);
+        setFeedback('warn', 'Fischio anticipato / a vuoto (-2 punti)', `Hai fischiato prima del contatto. ${current.noFoulReason || 'Attendi l’episodio reale.'}`);
+        addLog('-2 pt: fischio anticipato');
+      }
+    } else {
+      whistlePressedInWindow = true;
+      running = false;
+      updateScore(-2);
+      setFeedback('warn', 'Fischio a vuoto (-2 punti)', current.noFoulReason);
+      addLog('-2 pt: fischio senza fallo');
+    }
+  }
+
+  function animateActors(t) {
+    const w = arena.clientWidth;
+    const h = arena.clientHeight;
+    const xA = w * (0.25 + 0.45 * Math.min(1, t / 5.5));
+    const yA = h * (0.55 + 0.08 * Math.sin(t * 3));
+    const xB = w * (0.48 + 0.25 * Math.min(1, t / 5.5));
+    const yB = h * (0.55 - 0.06 * Math.cos(t * 2.5));
+
+    pA.style.left = `${xA}px`;
+    pA.style.top = `${yA}px`;
+    pB.style.left = `${xB}px`;
+    pB.style.top = `${yB}px`;
+    ball.style.left = `${(xA + xB) / 2 + 12}px`;
+    ball.style.top = `${(yA + yB) / 2 + 6}px`;
+  }
+
+  // Sensore di pixel locale (confronta luminosità tra frame su canvas)
+  let prevGray = null;
+  function updatePixelSensor() {
+    const cw = motionCanvas.width;
+    const ch = motionCanvas.height;
+    mCtx.fillStyle = '#0f172a';
+    mCtx.fillRect(0, 0, cw, ch);
+
+    const w = arena.clientWidth || 1;
+    const h = arena.clientHeight || 1;
+    const drawDot = (el, color) => {
+      const rx = (parseFloat(el.style.left || 0) / w) * cw;
+      const ry = (parseFloat(el.style.top || 0) / h) * ch;
+      mCtx.fillStyle = color;
+      mCtx.beginPath();
+      mCtx.arc(rx, ry, 5, 0, Math.PI * 2);
+      mCtx.fill();
+    };
+    drawDot(pA, '#ef4444');
+    drawDot(pB, '#3b82f6');
+    drawDot(ball, '#ffffff');
+
+    const img = mCtx.getImageData(0, 0, cw, ch).data;
+    const gray = new Uint8Array(cw * ch);
+    for (let i = 0, j = 0; i < img.length; i += 4, j++) {
+      gray[j] = (img[i] + img[i + 1] + img[i + 2]) / 3;
+    }
+
+    if (prevGray) {
+      let changed = 0;
+      for (let i = 0; i < gray.length; i++) {
+        if (Math.abs(gray[i] - prevGray[i]) > 25) changed++;
+      }
+      mCtx.fillStyle = '#22c55e';
+      mCtx.font = '11px monospace';
+      mCtx.fillText(`Pixel variati: ${changed}`, 8, 14);
+    }
+    prevGray = gray;
+  }
+
+  function resetGame() {
+    score = 0;
+    updateScore(0);
+    document.getElementById('log').innerHTML = '';
+    running = false;
+    setFeedback('', 'Punteggio azzerato', 'Premi Avvia / Prossima Azione per ripartire.');
   }
 
   document.addEventListener('keydown', (e) => {
-    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
-    if (e.key.toLowerCase() === 'f') preparaEpisodio('FALLO');
-    if (e.key.toLowerCase() === 'd') preparaEpisodio('DISTRATTORE');
+    if (e.code === 'Space') {
+      e.preventDefault();
+      blowWhistle();
+    }
   });
 </script>
-
 </body>
 </html>
