@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fischietto AI — Simulatore Arbitrale</title>
+  <title>Arbitro Trainer — Fischietto Senza Spoiler</title>
   <style>
     :root {
       --bg: #090d16;
-      --panel: #131b2e;
-      --border: #26334d;
+      --panel: #121a2b;
+      --border: #25334d;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --blue: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --accent: #38bdf8;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -38,7 +38,7 @@
 
     h1 { margin: 0; font-size: 1.15rem; }
 
-    .score-pill {
+    .score-box {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -48,18 +48,18 @@
       border-radius: 999px;
     }
 
-    #score { font-size: 1.25rem; font-weight: 800; color: var(--green); }
+    #score { font-size: 1.25rem; font-weight: 800; color: var(--ok); }
 
     main {
-      max-width: 1280px;
+      max-width: 1260px;
       margin: 18px auto;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 1fr 350px;
+      grid-template-columns: 1fr 340px;
       gap: 18px;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 960px) {
       main { grid-template-columns: 1fr; }
     }
 
@@ -73,7 +73,7 @@
       gap: 12px;
     }
 
-    .mode-bar {
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -90,24 +90,24 @@
     }
 
     button {
-      cursor: pointer;
-      font-weight: 700;
       border: none;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .btn-primary { background: var(--blue); color: #041322; }
-    .btn-go { background: var(--green); color: #052e16; }
+    .btn-start { background: var(--ok); color: #052e16; }
     .btn-whistle {
-      background: var(--amber);
+      background: var(--warn);
       color: #111;
       font-size: 1.05rem;
       padding: 12px 18px;
       flex: 1;
       min-width: 220px;
     }
-    .btn-sec { background: #26334d; color: var(--text); }
+    .btn-sec { background: #25334d; color: var(--text); }
+    .btn-blue { background: var(--accent); color: #041322; }
 
-    .stage-wrap {
+    .viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -117,69 +117,100 @@
       border: 1px solid var(--border);
     }
 
-    canvas#simCanvas, video#localVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    iframe#ytFrame {
+    iframe#simFrame {
       width: 100%;
       height: 100%;
       border: 0;
       display: none;
     }
 
-    .hud {
+    #matchView {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(90deg,
+        #14532d 0%, #14532d 12.5%,
+        #166534 12.5%, #166534 25%,
+        #14532d 25%, #14532d 37.5%,
+        #166534 37.5%, #166534 50%,
+        #14532d 50%, #14532d 62.5%,
+        #166534 62.5%, #166534 75%,
+        #14532d 75%, #14532d 87.5%,
+        #166534 87.5%, #166534 100%);
+      overflow: hidden;
+    }
+
+    .pitch-line {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
+      border: 2px solid rgba(255,255,255,0.45);
       pointer-events: none;
-      z-index: 5;
     }
 
-    .tag {
-      background: rgba(9, 13, 22, 0.85);
-      border: 1px solid rgba(255,255,255,0.16);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+    .actor {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: left 0.06s linear, top 0.06s linear, transform 0.12s ease;
+      user-select: none;
+      pointer-events: none;
     }
 
-    .tag-window {
-      background: var(--amber);
-      color: #000;
-      font-weight: 800;
-      display: none;
-    }
-
-    .controls-row {
+    .player-body {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-direction: column;
       align-items: center;
+    }
+
+    .head {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f1c27d;
+      border: 1.5px solid #1e293b;
+    }
+
+    .jersey {
+      width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      margin-top: -2px;
+      border: 1.5px solid rgba(0,0,0,0.45);
+    }
+
+    .legs {
+      width: 18px;
+      height: 12px;
+      border-bottom: 4px solid #f1c27d;
+      border-left: 3px solid #f1c27d;
+      border-right: 3px solid #f1c27d;
+      margin-top: -1px;
+    }
+
+    .ball {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #0f172a;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
     }
 
     .feedback {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--blue);
+      border-left: 4px solid var(--accent);
       border-radius: 8px;
       padding: 12px;
+      min-height: 84px;
     }
 
-    .feedback.ok { border-left-color: var(--green); }
-    .feedback.err { border-left-color: var(--red); }
-    .feedback.warn { border-left-color: var(--amber); }
+    .feedback.ok { border-left-color: var(--ok); }
+    .feedback.err { border-left-color: var(--err); }
+    .feedback.warn { border-left-color: var(--warn); }
 
     .fb-title { font-weight: 800; margin-bottom: 4px; }
     .fb-body { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; }
 
-    .box {
+    .card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -188,533 +219,333 @@
       line-height: 1.4;
     }
 
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      color: #93c5fd;
-      white-space: pre-wrap;
+    .log {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚽ Fischietto AI — Simulatore Arbitrale</h1>
-  <div class="score-pill">
+  <h1>⚽ Arbitro Trainer — Nessun Avviso Durante il Gioco</h1>
+  <div class="score-box">
     <span>Punteggio</span>
     <span id="score">0</span>
-    <button class="btn-sec" style="padding:5px 10px; font-size:0.78rem;" onclick="resetAll()">Reset</button>
+    <button class="btn-sec" style="padding:5px 10px; font-size:0.78rem;" onclick="resetScore()">Reset</button>
   </div>
 </header>
 
 <main>
   <section class="panel">
-    <div class="mode-bar">
-      <select id="sourceMode" onchange="switchMode()">
-        <option value="sim">Simulazione Azione Realistica (Giocatori + Contrasti)</option>
-        <option value="video">Video Reale (Carica file MP4/WebM + AI Locale)</option>
-        <option value="yt">YouTube iFrame (Test sensore pixel su iframe)</option>
+    <div class="toolbar">
+      <select id="modeSelect" onchange="changeMode()">
+        <option value="session">Sessione Azione (Eventi Fissi, Zero Spoiler)</option>
+        <option value="iframe">Simulatore Web Esterno (iFrame)</option>
       </select>
 
-      <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="loadLocalFile(event)">
-      <button class="btn-sec" id="pickFileBtn" style="display:none;" onclick="document.getElementById('fileInput').click()">Carica Video</button>
+      <select id="presetSim" style="display:none;" onchange="applyPresetSim()">
+        <option value="">-- Seleziona simulatore web --</option>
+        <option value="https://itch.io/embed/1039662">Itch.io Embed Demo (esempio)</option>
+      </select>
 
-      <input type="text" id="ytIdInput" placeholder="ID video YouTube (es. 2v2K7kO8o5E)" style="display:none; width:210px;">
-      <button class="btn-sec" id="loadYtBtn" style="display:none;" onclick="loadYtIframe()">Carica iFrame</button>
-
-      <button class="btn-primary" onclick="initLocalAI()">🧠 Avvia AI Locale (MoveNet)</button>
+      <input type="url" id="customSimUrl" placeholder="Incolla URL simulatore web..." style="display:none; flex:1; min-width:200px;">
+      <button class="btn-blue" id="openSimBtn" style="display:none;" onclick="loadExternalSim()">Carica iFrame</button>
     </div>
 
-    <div class="stage-wrap" id="stageWrap">
-      <div class="hud">
-        <span class="tag" id="clockTag">00.0s</span>
-        <span class="tag tag-window" id="windowTag">FINESTRA: 4.0s</span>
+    <div class="viewport">
+      <div id="matchView">
+        <div class="pitch-line" style="inset:18px;"></div>
+        <div class="pitch-line" style="top:18px; bottom:18px; left:50%; width:0; border-left:2px solid rgba(255,255,255,0.45);"></div>
+        <div class="pitch-line" style="top:50%; left:50%; width:110px; height:110px; border-radius:50%; transform:translate(-50%,-50%);"></div>
+
+        <div id="p1" class="actor" style="left:20%; top:55%;">
+          <div class="player-body">
+            <div class="head"></div>
+            <div class="jersey" style="background:#dc2626;"></div>
+            <div class="legs"></div>
+          </div>
+        </div>
+
+        <div id="p2" class="actor" style="left:36%; top:53%;">
+          <div class="player-body">
+            <div class="head"></div>
+            <div class="jersey" style="background:#2563eb;"></div>
+            <div class="legs"></div>
+          </div>
+        </div>
+
+        <div id="ball" class="actor ball" style="left:24%; top:60%;"></div>
       </div>
-      <canvas id="simCanvas" width="960" height="540"></canvas>
-      <video id="localVideo" controls playsinline style="display:none;"></video>
-      <iframe id="ytFrame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+      <iframe id="simFrame" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
     </div>
 
-    <div class="controls-row">
-      <button class="btn-go" onclick="startAction()">▶ Avvia / Nuova Azione</button>
-      <button class="btn-whistle" onclick="whistle()">🎺 FISCHIETTO [Spazio]</button>
+    <div class="toolbar">
+      <button class="btn-start" onclick="startSession()">▶ Avvia Azione</button>
+      <button class="btn-whistle" onclick="blowWhistle()">🎺 FISCHIETTO [Spazio]</button>
     </div>
 
     <div class="feedback" id="feedback">
-      <div class="fb-title">Pronto</div>
+      <div class="fb-title">In attesa del fischio</div>
       <div class="fb-body">
-        Premi <strong>Avvia / Nuova Azione</strong>. Quando c'è un fallo hai <strong>4 secondi</strong> per fischiare:
-        <strong>+1</strong> se lo prendi, <strong>-1</strong> se lo perdi, <strong>-2</strong> se fischi a vuoto (con spiegazione del perché nei 4s non era fallo).
+        Premi <strong>Avvia Azione</strong>. Durante la riproduzione non compare alcun avviso o timer.
+        Quando c'è un fallo reale, hai 4 secondi dal momento del contatto per fischiare.
       </div>
     </div>
   </section>
 
   <aside class="panel">
-    <strong>Stato Sensore &amp; AI Locale</strong>
-    <div class="box">
-      <div id="aiStatus">AI locale: non ancora caricata (clicca "Avvia AI Locale").</div>
-      <div class="mono" id="sensorLog" style="margin-top:8px;">In attesa di dati...</div>
+    <strong>Regole di punteggio</strong>
+    <div class="card">
+      • <strong>+1 punto:</strong> Fischi entro 4 secondi da un fallo reale.<br>
+      • <strong>-1 punto:</strong> Fallo reale non fischiato entro 4 secondi.<br>
+      • <strong>-2 punti:</strong> Fischi quando non c'è fallo; ti viene spiegato perché nei 4 secondi successivi non era fallo.
     </div>
 
-    <strong>Regole punteggio</strong>
-    <div class="box">
-      • <strong>+1 punto:</strong> Fischi su un fallo entro 4s.<br>
-      • <strong>-1 punto:</strong> Fallo non fischiato entro 4s.<br>
-      • <strong>-2 punti:</strong> Fischi quando non c'è fallo + spiegazione del perché nei 4s successivi non c'era fallo.
+    <strong>Nota su simulatori esterni</strong>
+    <div class="card">
+      Molti siti di giochi/simulatori bloccano il caricamento in <code>&lt;iframe&gt;</code> (<code>X-Frame-Options</code> / <code>CSP</code>). Se un URL resta vuoto o viene bloccato, il sito non consente l'incorporamento esterno.
     </div>
 
-    <strong>Ultimi eventi</strong>
-    <div class="box" id="history" style="max-height:220px; overflow-y:auto;">Nessun evento registrato.</div>
+    <strong>Registro decisioni</strong>
+    <div class="log" id="log">Nessuna decisione ancora.</div>
   </aside>
 </main>
 
-<!-- TensorFlow.js + MoveNet (AI locale nel browser) -->
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
-
 <script>
-  // Azioni realistiche con dinamica di gioco, contatto, palla e motivazione regolamentare
-  const ACTIONS = [
+  // Sequenza ordinata di sessioni con istanti fissi (non casuali)
+  const FIXED_SESSIONS = [
     {
-      name: "Contropiede — Intervento in ritardo sulla caviglia",
       hasFoul: true,
-      foulTime: 2.3,
-      foulType: "slide_late",
-      foulExplanation: "È fallo (calcio di punizione diretto): il difensore blu arriva in scivolata in ritardo e colpisce la caviglia dell'attaccante rosso senza toccare il pallone.",
-      noFoulExplanation: ""
+      foulAt: 3.1,
+      foulReason: "Fallo reale (calcio di punizione diretto): intervento in ritardo sulla gamba dell'avversario senza toccare il pallone.",
+      noFoulReason: ""
     },
     {
-      name: "Duello aereo / spalla a spalla in corsa",
       hasFoul: false,
-      foulTime: null,
-      foulType: "shoulder_fair",
-      foulExplanation: "",
-      noFoulExplanation: "Nei 4 secondi successivi al tuo fischio non c'è fallo: i due giocatori contendono il pallone spalla contro spalla in modo leale, senza spinte o sgambetti."
+      foulAt: null,
+      foulReason: "",
+      noFoulReason: "Nessun fallo nei 4 secondi successivi al tuo fischio: contrasto spalla contro spalla leale mentre entrambi corrono sul pallone."
     },
     {
-      name: "Ripartenze — Trattenuta vistosa sulla maglia",
       hasFoul: true,
-      foulTime: 2.0,
-      foulType: "pull_jersey",
-      foulExplanation: "È fallo (calcio di punizione diretto): il difensore allunga il braccio e trattiene la maglia dell'avversario, impedendogli la progressione.",
-      noFoulExplanation: ""
+      foulAt: 2.6,
+      foulReason: "Fallo reale (trattenuta): il difensore trattiene vistosamente l'attaccante impedendogli di proseguire l'azione.",
+      noFoulReason: ""
     },
     {
-      name: "Scivolata pulita sul pallone + caduta accentuata",
       hasFoul: false,
-      foulTime: null,
-      foulType: "clean_tackle_dive",
-      foulExplanation: "",
-      noFoulExplanation: "Nei 4 secondi successivi al tuo fischio non c'è fallo: il difensore tocca nettamente il pallone prima del contatto e l'attaccante accentua la caduta."
+      foulAt: null,
+      foulReason: "",
+      noFoulReason: "Nessun fallo nei 4 secondi successivi al tuo fischio: il difensore tocca prima il pallone con intervento pulito e l'attaccante cade per proprio slancio."
     }
   ];
 
+  let sessionIndex = 0;
   let score = 0;
-  let running = false;
-  let simTime = 0;
-  let lastTs = null;
-  let rafId = null;
-  let currentAction = null;
+  let elapsed = 0;
+  let active = false;
   let whistled = false;
-  let missedHandled = false;
+  let missedFoul = false;
+  let lastTime = null;
+  let raf = null;
+  let current = null;
 
-  let detector = null;
-  let aiReady = false;
-  let prevGray = null;
-
-  const canvas = document.getElementById('simCanvas');
-  const ctx = canvas.getContext('2d');
-  const videoEl = document.getElementById('localVideo');
-  const ytFrame = document.getElementById('ytFrame');
-  const modeSelect = document.getElementById('sourceMode');
+  const p1 = document.getElementById('p1');
+  const p2 = document.getElementById('p2');
+  const ball = document.getElementById('ball');
+  const matchView = document.getElementById('matchView');
+  const simFrame = document.getElementById('simFrame');
 
   function playWhistle() {
     try {
-      const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(2700, ac.currentTime);
-      osc.frequency.linearRampToValueAtTime(2950, ac.currentTime + 0.08);
-      osc.frequency.linearRampToValueAtTime(2600, ac.currentTime + 0.22);
-      gain.gain.setValueAtTime(0.001, ac.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.24);
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2680, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(2920, ctx.currentTime + 0.08);
+      osc.frequency.linearRampToValueAtTime(2620, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ac.currentTime + 0.25);
+      osc.stop(ctx.currentTime + 0.25);
     } catch (_) {}
   }
 
+  function changeMode() {
+    const mode = document.getElementById('modeSelect').value;
+    const isIframe = mode === 'iframe';
+    document.getElementById('presetSim').style.display = isIframe ? 'inline-block' : 'none';
+    document.getElementById('customSimUrl').style.display = isIframe ? 'inline-block' : 'none';
+    document.getElementById('openSimBtn').style.display = isIframe ? 'inline-block' : 'none';
+    matchView.style.display = isIframe ? 'none' : 'block';
+    simFrame.style.display = isIframe ? 'block' : 'none';
+  }
+
+  function applyPresetSim() {
+    const val = document.getElementById('presetSim').value;
+    if (val) {
+      document.getElementById('customSimUrl').value = val;
+      simFrame.src = val;
+    }
+  }
+
+  function loadExternalSim() {
+    const url = document.getElementById('customSimUrl').value.trim();
+    if (!url) return;
+    simFrame.src = url;
+  }
+
   function setFeedback(cls, title, body) {
-    const el = document.getElementById('feedback');
-    el.className = `feedback ${cls}`;
-    el.querySelector('.fb-title').textContent = title;
-    el.querySelector('.fb-body').innerHTML = body;
+    const box = document.getElementById('feedback');
+    box.className = `feedback ${cls}`;
+    box.querySelector('.fb-title').textContent = title;
+    box.querySelector('.fb-body').textContent = body;
   }
 
-  function addScore(delta, msg) {
+  function addScore(delta, note) {
     score += delta;
-    const sc = document.getElementById('score');
-    sc.textContent = score;
-    sc.style.color = score < 0 ? 'var(--red)' : 'var(--green)';
+    const el = document.getElementById('score');
+    el.textContent = score;
+    el.style.color = score < 0 ? 'var(--err)' : 'var(--ok)';
 
-    const hist = document.getElementById('history');
-    if (hist.textContent === 'Nessun evento registrato.') hist.innerHTML = '';
-    const line = document.createElement('div');
-    line.textContent = `${delta > 0 ? '+' + delta : delta} pt — ${msg}`;
-    hist.prepend(line);
+    const log = document.getElementById('log');
+    if (log.textContent === 'Nessuna decisione ancora.') log.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'card';
+    row.textContent = `${delta > 0 ? '+' + delta : delta} pt — ${note}`;
+    log.prepend(row);
   }
 
-  function switchMode() {
-    const m = modeSelect.value;
-    document.getElementById('pickFileBtn').style.display = m === 'video' ? 'inline-block' : 'none';
-    document.getElementById('ytIdInput').style.display = m === 'yt' ? 'inline-block' : 'none';
-    document.getElementById('loadYtBtn').style.display = m === 'yt' ? 'inline-block' : 'none';
-
-    canvas.style.display = m === 'sim' ? 'block' : 'none';
-    videoEl.style.display = m === 'video' ? 'block' : 'none';
-    ytFrame.style.display = m === 'yt' ? 'block' : 'none';
-
-    if (m === 'yt') {
-      probeIframeAccess();
-    }
-  }
-
-  function loadLocalFile(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    videoEl.src = URL.createObjectURL(file);
-    videoEl.play();
-    setFeedback('', 'Video locale caricato', 'Puoi avviare la sfida e testare l’AI locale sui fotogrammi del video.');
-  }
-
-  function loadYtIframe() {
-    const raw = document.getElementById('ytIdInput').value.trim();
-    const id = raw.includes('v=') ? raw.split('v=')[1].split('&')[0] : raw || '2v2K7kO8o5E';
-    ytFrame.src = `https://www.youtube.com/embed/${id}?enablejsapi=1`;
-    probeIframeAccess();
-  }
-
-  // Tentativo reale di ispezione dell'iframe per mostrare il blocco CORS del browser
-  function probeIframeAccess() {
-    const log = document.getElementById('sensorLog');
-    try {
-      const doc = ytFrame.contentDocument || ytFrame.contentWindow.document;
-      log.textContent = `iFrame accessibile: ${doc.location.href}`;
-    } catch (err) {
-      log.textContent = `Blocco sicurezza browser su iFrame esterno:\n${err.message}\n\nNon è possibile leggere i pixel di un iframe YouTube da JS puro.`;
-    }
-  }
-
-  async function initLocalAI() {
-    const status = document.getElementById('aiStatus');
-    status.textContent = 'Caricamento TensorFlow.js + MoveNet in corso...';
-    try {
-      await tf.ready();
-      detector = await poseDetection.createDetector(
-        poseDetection.SupportedModels.MoveNet,
-        { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
-      );
-      aiReady = true;
-      status.textContent = 'AI locale MoveNet attiva nel browser.';
-    } catch (err) {
-      status.textContent = 'Errore avvio AI locale: ' + err.message;
-    }
-  }
-
-  function startAction() {
-    currentAction = ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
-    simTime = 0;
-    running = true;
+  function startSession() {
+    current = FIXED_SESSIONS[sessionIndex % FIXED_SESSIONS.length];
+    sessionIndex++;
+    elapsed = 0;
+    active = true;
     whistled = false;
-    missedHandled = false;
-    document.getElementById('windowTag').style.display = 'none';
+    missedFoul = false;
 
-    if (modeSelect.value === 'video' && videoEl.src) {
-      videoEl.currentTime = 0;
-      videoEl.play();
-    }
-
-    setFeedback('', 'Azione in corso', `Osserva: ${currentAction.name}. Hai 4 secondi per fischiare se c'è fallo.`);
-    if (rafId) cancelAnimationFrame(rafId);
-    lastTs = performance.now();
-    rafId = requestAnimationFrame(loop);
+    setFeedback('', 'Azione in corso', 'Osserva senza avvisi e decidi quando fischiare.');
+    if (raf) cancelAnimationFrame(raf);
+    lastTime = performance.now();
+    raf = requestAnimationFrame(step);
   }
 
-  function whistle() {
-    playWhistle();
-    if (!running || !currentAction || whistled) return;
+  function step(now) {
+    if (!active) return;
+    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    elapsed += dt;
 
-    if (currentAction.hasFoul) {
-      const endWin = currentAction.foulTime + 4.0;
-      if (simTime >= currentAction.foulTime && simTime <= endWin) {
-        whistled = true;
-        running = false;
-        document.getElementById('windowTag').style.display = 'none';
-        addScore(+1, `fallo preso in ${(simTime - currentAction.foulTime).toFixed(1)}s`);
-        setFeedback('ok', 'Fallo fischiato! (+1 punto)', currentAction.foulExplanation);
-      } else if (simTime < currentAction.foulTime) {
-        whistled = true;
-        running = false;
-        addScore(-2, 'fischio prima del fallo');
-        setFeedback('warn', 'Fischio anticipato (-2 punti)', 'Hai fischiato prima che avvenisse il contatto irregolare.');
-      }
-    } else {
-      whistled = true;
-      running = false;
-      addScore(-2, 'fischio senza fallo');
-      setFeedback('warn', 'Fischio a vuoto (-2 punti)', currentAction.noFoulExplanation);
-    }
-  }
+    animateField(elapsed, current);
 
-  function loop(ts) {
-    if (!running) return;
-    const dt = Math.min(0.1, (ts - lastTs) / 1000);
-    lastTs = ts;
-    simTime += dt;
-
-    document.getElementById('clockTag').textContent = `${simTime.toFixed(1)}s`;
-
-    if (modeSelect.value === 'sim') {
-      drawRealisticScene(simTime, currentAction);
-      runPixelDiffSensor();
-    } else if (modeSelect.value === 'video' && aiReady && videoEl.readyState >= 2) {
-      runPoseOnElement(videoEl);
-    }
-
-    const winTag = document.getElementById('windowTag');
-    if (currentAction.hasFoul) {
-      const endWin = currentAction.foulTime + 4.0;
-      if (simTime >= currentAction.foulTime && simTime <= endWin && !whistled) {
-        winTag.textContent = `FINESTRA: ${(endWin - simTime).toFixed(1)}s`;
-        winTag.style.display = 'inline-block';
-      } else {
-        winTag.style.display = 'none';
-      }
-
-      if (simTime > endWin && !whistled && !missedHandled) {
-        missedHandled = true;
-        running = false;
-        addScore(-1, `fallo mancato a ${currentAction.foulTime.toFixed(1)}s`);
-        setFeedback('err', 'Fallo mancato (-1 punto)', currentAction.foulExplanation);
+    if (current.hasFoul) {
+      const deadline = current.foulAt + 4.0;
+      if (elapsed > deadline && !whistled && !missedFoul) {
+        missedFoul = true;
+        active = false;
+        addScore(-1, 'fallo non fischiato nei 4 secondi');
+        setFeedback('err', 'Fallo mancato (-1 punto)', current.foulReason);
         return;
       }
     }
 
-    if (simTime >= 7.2) {
-      running = false;
-      winTag.style.display = 'none';
-      if (!currentAction.hasFoul) {
-        addScore(0, 'azione regolare lasciata correre');
-        setFeedback('ok', 'Azione pulita ben gestita', currentAction.noFoulExplanation);
+    if (elapsed >= 7.5) {
+      active = false;
+      if (!current.hasFoul) {
+        addScore(0, 'azione regolare gestita senza fischio');
+        setFeedback('ok', 'Azione regolare', current.noFoulReason);
       }
       return;
     }
 
-    rafId = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(step);
   }
 
-  // Disegno realistico di campo, linee, ombre, giocatori articolati e pallone
-  function drawRealisticScene(t, action) {
-    const w = canvas.width;
-    const h = canvas.height;
+  function blowWhistle() {
+    playWhistle();
+    if (!active || !current || whistled) return;
 
-    // Campo con strisce d'erba
-    for (let i = 0; i < 8; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#166534' : '#15803d';
-      ctx.fillRect((w / 8) * i, 0, w / 8 + 1, h);
+    if (current.hasFoul) {
+      const deadline = current.foulAt + 4.0;
+      if (elapsed >= current.foulAt && elapsed <= deadline) {
+        whistled = true;
+        active = false;
+        addScore(+1, 'fallo reale fischiato in tempo');
+        setFeedback('ok', 'Fallo fischiato (+1 punto)', current.foulReason);
+      } else if (elapsed < current.foulAt) {
+        whistled = true;
+        active = false;
+        addScore(-2, 'fischio prima del contatto');
+        setFeedback('warn', 'Fischio a vuoto (-2 punti)', 'Hai fischiato prima che avvenisse il contatto di gioco.');
+      }
+    } else {
+      whistled = true;
+      active = false;
+      addScore(-2, 'fischio senza fallo');
+      setFeedback('warn', 'Fischio a vuoto (-2 punti)', current.noFoulReason);
+    }
+  }
+
+  function animateField(t, ep) {
+    const w = matchView.clientWidth;
+    const h = matchView.clientHeight;
+    const prog = Math.min(1, t / 7.0);
+
+    let x1 = w * (0.18 + prog * 0.62);
+    let y1 = h * (0.55 + Math.sin(t * 4.5) * 0.06);
+    let x2 = w * (0.34 + prog * 0.46);
+    let y2 = h * (0.53 + Math.cos(t * 3.8) * 0.05);
+    let bx = x1 + 26;
+    let by = y1 + 22;
+
+    let rot1 = 0;
+    let rot2 = 0;
+
+    if (ep && ep.hasFoul && t >= ep.foulAt) {
+      rot1 = -38;
+      y1 += 14;
+      rot2 = -20;
     }
 
-    // Linee campo e area
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(35, 35, w - 70, h - 70);
-    ctx.beginPath();
-    ctx.moveTo(w / 2, 35);
-    ctx.lineTo(w / 2, h - 35);
-    ctx.stroke();
+    p1.style.left = `${x1}px`;
+    p1.style.top = `${y1}px`;
+    p1.style.transform = `translate(-50%, -50%) rotate(${rot1}deg)`;
 
-    // Posizioni giocatori
-    const progress = Math.min(1, t / 6.0);
-    const attX = 160 + progress * 580;
-    let attY = 290 + Math.sin(t * 5) * 14;
+    p2.style.left = `${x2}px`;
+    p2.style.top = `${y2}px`;
+    p2.style.transform = `translate(-50%, -50%) rotate(${rot2}deg)`;
 
-    const defX = 320 + progress * 440;
-    let defY = 278 + Math.cos(t * 4.2) * 12;
-
-    let ballX = attX + 32;
-    let ballY = attY + 38;
-
-    const nearContact = action.foulTime !== null && Math.abs(t - action.foulTime) < 0.7;
-    let sliding = false;
-    let fallen = false;
-
-    if (action.foulType === 'slide_late' && t >= action.foulTime - 0.25) {
-      sliding = true;
-      defY += 16;
-      if (t >= action.foulTime) {
-        fallen = true;
-        attY += 26;
-      }
-    } else if (action.foulType === 'pull_jersey' && nearContact) {
-      defX = attX + 18;
-      defY = attY - 6;
-    } else if (action.foulType === 'clean_tackle_dive' && t >= 2.1) {
-      sliding = true;
-      ballX += 55;
-      ballY -= 10;
-      if (t >= 2.35) {
-        fallen = true;
-        attY += 24;
-      }
-    } else if (nearContact) {
-      defX = attX + 24;
-      defY = attY - 12;
-    }
-
-    drawPlayer(attX, attY, '#dc2626', '#ffffff', fallen, false);
-    drawPlayer(defX, defY, '#2563eb', '#facc15', false, sliding);
-    drawBall(ballX, ballY, t * 12);
+    ball.style.left = `${bx}px`;
+    ball.style.top = `${by}px`;
   }
 
-  function drawPlayer(x, y, shirtColor, shortsColor, fallen, sliding) {
-    ctx.save();
-    ctx.translate(x, y);
-
-    // Ombra a terra
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(0, 44, sliding ? 34 : 20, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (fallen) ctx.rotate(-0.65);
-    if (sliding) ctx.rotate(-0.45);
-
-    // Gambe
-    ctx.strokeStyle = '#f1c27d';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-4, 14);
-    ctx.lineTo(sliding ? 26 : -10, 40);
-    ctx.moveTo(4, 14);
-    ctx.lineTo(sliding ? 32 : 12, 40);
-    ctx.stroke();
-
-    // Calzettoni
-    ctx.strokeStyle = shirtColor;
-    ctx.beginPath();
-    ctx.moveTo(sliding ? 16 : -7, 29);
-    ctx.lineTo(sliding ? 26 : -10, 40);
-    ctx.moveTo(sliding ? 22 : 8, 29);
-    ctx.lineTo(sliding ? 32 : 12, 40);
-    ctx.stroke();
-
-    // Pantaloncini
-    ctx.fillStyle = shortsColor;
-    ctx.fillRect(-11, 6, 22, 11);
-
-    // Maglia
-    ctx.fillStyle = shirtColor;
-    ctx.beginPath();
-    ctx.roundRect(-13, -18, 26, 26, 5);
-    ctx.fill();
-
-    // Braccia
-    ctx.strokeStyle = '#f1c27d';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(-13, -14);
-    ctx.lineTo(-22, 2);
-    ctx.moveTo(13, -14);
-    ctx.lineTo(22, 2);
-    ctx.stroke();
-
-    // Testa
-    ctx.fillStyle = '#f1c27d';
-    ctx.beginPath();
-    ctx.arc(0, -28, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Capelli
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.arc(0, -31, 10, Math.PI, 0);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawBall(x, y, spin) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(spin);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#0f172a';
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Sensore di variazione pixel sul canvas simulato
-  function runPixelDiffSensor() {
-    const step = 8;
-    const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    const small = [];
-    for (let y = 0; y < canvas.height; y += step) {
-      for (let x = 0; x < canvas.width; x += step) {
-        const idx = (y * canvas.width + x) * 4;
-        small.push((img[idx] + img[idx + 1] + img[idx + 2]) / 3);
-      }
-    }
-
-    if (prevGray) {
-      let diff = 0;
-      for (let i = 0; i < small.length; i++) {
-        if (Math.abs(small[i] - prevGray[i]) > 22) diff++;
-      }
-      document.getElementById('sensorLog').textContent =
-        `Sensore pixel attivo | celle variate: ${diff}\nAI MoveNet: ${aiReady ? 'pronta' : 'non avviata'}`;
-    }
-    prevGray = small;
-  }
-
-  // AI locale MoveNet su video locale caricato
-  async function runPoseOnElement(source) {
-    try {
-      const poses = await detector.estimatePoses(source);
-      const kpCount = poses[0]?.keypoints?.filter(k => k.score > 0.4).length || 0;
-      document.getElementById('sensorLog').textContent =
-        `AI MoveNet locale | persone rilevate: ${poses.length} | keypoint nitidi: ${kpCount}`;
-    } catch (_) {}
-  }
-
-  function resetAll() {
+  function resetScore() {
     score = 0;
-    running = false;
+    active = false;
     document.getElementById('score').textContent = '0';
-    document.getElementById('score').style.color = 'var(--green)';
-    document.getElementById('history').innerHTML = 'Nessun evento registrato.';
-    setFeedback('', 'Reset completato', 'Premi Avvia / Nuova Azione per ripartire.');
+    document.getElementById('score').style.color = 'var(--ok)';
+    document.getElementById('log').innerHTML = 'Nessuna decisione ancora.';
+    setFeedback('', 'Punteggio azzerato', 'Premi Avvia Azione per ricominciare.');
   }
 
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space') {
       e.preventDefault();
-      whistle();
+      blowWhistle();
     }
   });
 
-  drawRealisticScene(0, ACTIONS[0]);
+  animateField(0, FIXED_SESSIONS[0]);
 </script>
 </body>
 </html>
