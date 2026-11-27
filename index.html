@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arbitro Trainer — Fischietto Senza Spoiler</title>
+  <title>Arbitro Trainer — Giocatori Snodati JSON + Video</title>
   <style>
     :root {
-      --bg: #090d16;
-      --panel: #121a2b;
-      --border: #25334d;
-      --text: #f1f5f9;
+      --bg: #080c14;
+      --panel: #111827;
+      --border: #243046;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --ok: #22c55e;
       --err: #ef4444;
       --warn: #f59e0b;
-      --accent: #38bdf8;
+      --blue: #38bdf8;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -36,9 +36,9 @@
       gap: 12px;
     }
 
-    h1 { margin: 0; font-size: 1.15rem; }
+    h1 { margin: 0; font-size: 1.1rem; }
 
-    .score-box {
+    .score-pill {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -48,18 +48,18 @@
       border-radius: 999px;
     }
 
-    #score { font-size: 1.25rem; font-weight: 800; color: var(--ok); }
+    #score { font-size: 1.2rem; font-weight: 800; color: var(--ok); }
 
     main {
-      max-width: 1260px;
-      margin: 18px auto;
+      max-width: 1320px;
+      margin: 16px auto;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 370px;
       gap: 18px;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1000px) {
       main { grid-template-columns: 1fr; }
     }
 
@@ -73,20 +73,20 @@
       gap: 12px;
     }
 
-    .toolbar {
+    .bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
     }
 
-    input, select, button {
+    input, select, textarea, button {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      font-size: 0.88rem;
     }
 
     button {
@@ -95,7 +95,7 @@
       cursor: pointer;
     }
 
-    .btn-start { background: var(--ok); color: #052e16; }
+    .btn-go { background: var(--ok); color: #052e16; }
     .btn-whistle {
       background: var(--warn);
       color: #111;
@@ -104,10 +104,10 @@
       flex: 1;
       min-width: 220px;
     }
-    .btn-sec { background: #25334d; color: var(--text); }
-    .btn-blue { background: var(--accent); color: #041322; }
+    .btn-blue { background: var(--blue); color: #041322; }
+    .btn-sec { background: #243046; color: var(--text); }
 
-    .viewport {
+    .stage {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -117,87 +117,18 @@
       border: 1px solid var(--border);
     }
 
-    iframe#simFrame {
+    canvas#rigCanvas, #ytPlayerBox {
       width: 100%;
       height: 100%;
-      border: 0;
-      display: none;
+      display: block;
     }
 
-    #matchView {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      background: linear-gradient(90deg,
-        #14532d 0%, #14532d 12.5%,
-        #166534 12.5%, #166534 25%,
-        #14532d 25%, #14532d 37.5%,
-        #166534 37.5%, #166534 50%,
-        #14532d 50%, #14532d 62.5%,
-        #166534 62.5%, #166534 75%,
-        #14532d 75%, #14532d 87.5%,
-        #166534 87.5%, #166534 100%);
-      overflow: hidden;
-    }
-
-    .pitch-line {
-      position: absolute;
-      border: 2px solid rgba(255,255,255,0.45);
-      pointer-events: none;
-    }
-
-    .actor {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      transition: left 0.06s linear, top 0.06s linear, transform 0.12s ease;
-      user-select: none;
-      pointer-events: none;
-    }
-
-    .player-body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .head {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #f1c27d;
-      border: 1.5px solid #1e293b;
-    }
-
-    .jersey {
-      width: 22px;
-      height: 20px;
-      border-radius: 5px;
-      margin-top: -2px;
-      border: 1.5px solid rgba(0,0,0,0.45);
-    }
-
-    .legs {
-      width: 18px;
-      height: 12px;
-      border-bottom: 4px solid #f1c27d;
-      border-left: 3px solid #f1c27d;
-      border-right: 3px solid #f1c27d;
-      margin-top: -1px;
-    }
-
-    .ball {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fff;
-      border: 2px solid #0f172a;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-    }
+    #ytPlayerBox { display: none; }
 
     .feedback {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--blue);
       border-radius: 8px;
       padding: 12px;
       min-height: 84px;
@@ -215,337 +146,573 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       line-height: 1.4;
     }
 
+    textarea.json-box {
+      width: 100%;
+      min-height: 130px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #93c5fd;
+    }
+
     .log {
-      max-height: 230px;
+      max-height: 170px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚽ Arbitro Trainer — Nessun Avviso Durante il Gioco</h1>
-  <div class="score-box">
+  <h1>⚽ Arbitro Trainer — Snodati JSON + Video Auto</h1>
+  <div class="score-pill">
     <span>Punteggio</span>
     <span id="score">0</span>
-    <button class="btn-sec" style="padding:5px 10px; font-size:0.78rem;" onclick="resetScore()">Reset</button>
+    <button class="btn-sec" style="padding:5px 10px; font-size:0.78rem;" onclick="resetAll()">Reset</button>
   </div>
 </header>
 
 <main>
   <section class="panel">
-    <div class="toolbar">
-      <select id="modeSelect" onchange="changeMode()">
-        <option value="session">Sessione Azione (Eventi Fissi, Zero Spoiler)</option>
-        <option value="iframe">Simulatore Web Esterno (iFrame)</option>
+    <div class="bar">
+      <select id="sourceType" onchange="onSourceChange()">
+        <option value="rig">Giocatori Snodati (Keyframe JSON)</option>
+        <option value="yt">Video Reale Auto (Ricerca YouTube)</option>
       </select>
 
-      <select id="presetSim" style="display:none;" onchange="applyPresetSim()">
-        <option value="">-- Seleziona simulatore web --</option>
-        <option value="https://itch.io/embed/1039662">Itch.io Embed Demo (esempio)</option>
-      </select>
-
-      <input type="url" id="customSimUrl" placeholder="Incolla URL simulatore web..." style="display:none; flex:1; min-width:200px;">
-      <button class="btn-blue" id="openSimBtn" style="display:none;" onclick="loadExternalSim()">Carica iFrame</button>
-    </div>
-
-    <div class="viewport">
-      <div id="matchView">
-        <div class="pitch-line" style="inset:18px;"></div>
-        <div class="pitch-line" style="top:18px; bottom:18px; left:50%; width:0; border-left:2px solid rgba(255,255,255,0.45);"></div>
-        <div class="pitch-line" style="top:50%; left:50%; width:110px; height:110px; border-radius:50%; transform:translate(-50%,-50%);"></div>
-
-        <div id="p1" class="actor" style="left:20%; top:55%;">
-          <div class="player-body">
-            <div class="head"></div>
-            <div class="jersey" style="background:#dc2626;"></div>
-            <div class="legs"></div>
-          </div>
-        </div>
-
-        <div id="p2" class="actor" style="left:36%; top:53%;">
-          <div class="player-body">
-            <div class="head"></div>
-            <div class="jersey" style="background:#2563eb;"></div>
-            <div class="legs"></div>
-          </div>
-        </div>
-
-        <div id="ball" class="actor ball" style="left:24%; top:60%;"></div>
-      </div>
-
-      <iframe id="simFrame" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
-    </div>
-
-    <div class="toolbar">
-      <button class="btn-start" onclick="startSession()">▶ Avvia Azione</button>
+      <button class="btn-go" onclick="startRound()">▶ Avvia Azione</button>
       <button class="btn-whistle" onclick="blowWhistle()">🎺 FISCHIETTO [Spazio]</button>
     </div>
 
+    <div id="ytControls" class="bar" style="display:none;">
+      <input type="password" id="ytKey" placeholder="YouTube API Key" style="width:200px;">
+      <select id="ytQuery">
+        <option value="football amateur match fouls">Partite Dilettanti / Falli</option>
+        <option value="soccer referee highlights">Sintesi / Clip Arbitrali</option>
+        <option value="youth football match action">Calcio Giovanile Azioni</option>
+      </select>
+      <button class="btn-blue" onclick="autoFetchYouTube()">🔎 Cerca Video da Solo</button>
+    </div>
+
+    <div class="stage">
+      <canvas id="rigCanvas" width="1120" height="630"></canvas>
+      <div id="ytPlayerBox"><div id="ytPlayer"></div></div>
+    </div>
+
     <div class="feedback" id="feedback">
-      <div class="fb-title">In attesa del fischio</div>
+      <div class="fb-title">Pronto</div>
       <div class="fb-body">
-        Premi <strong>Avvia Azione</strong>. Durante la riproduzione non compare alcun avviso o timer.
-        Quando c'è un fallo reale, hai 4 secondi dal momento del contatto per fischiare.
+        Premi <strong>Avvia Azione</strong>. Nessun avviso durante il gioco.
+        Se c'è un fallo reale hai 4 secondi per fischiare: <strong>+1</strong> preso, <strong>-1</strong> mancato, <strong>-2</strong> a vuoto (con spiegazione del perché nei 4s successivi non era fallo).
       </div>
     </div>
   </section>
 
   <aside class="panel">
-    <strong>Regole di punteggio</strong>
+    <strong>Controllo Movimenti via LLM / JSON</strong>
     <div class="card">
-      • <strong>+1 punto:</strong> Fischi entro 4 secondi da un fallo reale.<br>
-      • <strong>-1 punto:</strong> Fallo reale non fischiato entro 4 secondi.<br>
-      • <strong>-2 punti:</strong> Fischi quando non c'è fallo; ti viene spiegato perché nei 4 secondi successivi non era fallo.
+      <div class="bar" style="margin-bottom:8px;">
+        <select id="presetSelect" style="flex:1;" onchange="loadPresetIntoEditor()">
+          <option value="0">Preset 1: Distrattore — Scivolata sulla palla + B cade</option>
+          <option value="1">Preset 2: Fallo — Entrata in ritardo su B senza palla</option>
+          <option value="2">Preset 3: Distrattore — Contrasto spalla-spalla regolare</option>
+        </select>
+      </div>
+      <input type="text" id="llmPrompt" style="width:100%; margin-bottom:8px;"
+        value="adesso a deve fare una scivolata e b deve cadere, ma fai in modo che venga toccata la palla">
+      <div class="bar" style="margin-bottom:8px;">
+        <input type="password" id="geminiKey" placeholder="Gemini API Key (opzionale)" style="flex:1;">
+        <button class="btn-blue" onclick="generateJsonWithLLM()">Genera JSON</button>
+      </div>
+      <textarea id="jsonEditor" class="json-box"></textarea>
+      <button class="btn-sec" style="width:100%; margin-top:6px;" onclick="applyEditorJson()">Applica JSON alla scena</button>
     </div>
 
-    <strong>Nota su simulatori esterni</strong>
-    <div class="card">
-      Molti siti di giochi/simulatori bloccano il caricamento in <code>&lt;iframe&gt;</code> (<code>X-Frame-Options</code> / <code>CSP</code>). Se un URL resta vuoto o viene bloccato, il sito non consente l'incorporamento esterno.
-    </div>
-
-    <strong>Registro decisioni</strong>
-    <div class="log" id="log">Nessuna decisione ancora.</div>
+    <strong>Cronologia</strong>
+    <div class="log" id="log">Nessun evento.</div>
   </aside>
 </main>
 
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-  // Sequenza ordinata di sessioni con istanti fissi (non casuali)
-  const FIXED_SESSIONS = [
+  const DEFAULT_YT_KEY = 'AIzaSyBVQ35D795EfrdKe2VHbhwOnHPKMkkVpLQ';
+
+  // Pose snodate: angoli (in gradi, 0 = verticale giù per arti) e posizioni
+  const PRESETS = [
+    {
+      hasFoul: false,
+      foulAt: null,
+      foulExplanation: "",
+      noFoulExplanation: "Nei 4 secondi successivi al tuo fischio non c'è fallo: il giocatore A esegue una scivolata toccando prima il pallone e il giocatore B cade senza infrazione.",
+      keyframes: [
+        { t: 0.0, ax: 260, ay: 370, bx: 470, by: 365, ballX: 330, ballY: 430,
+          a: { torso: 10, head: 0, lHip: 25, lKnee: -20, rHip: -25, rKnee: 15, lArm: -20, rArm: 25 },
+          b: { torso: 8, head: 0, lHip: -20, lKnee: 15, rHip: 20, rKnee: -20, lArm: 18, rArm: -18 }
+        },
+        { t: 1.8, ax: 430, ay: 385, bx: 560, by: 375, ballX: 520, ballY: 435,
+          a: { torso: -35, head: -15, lHip: 75, lKnee: -10, rHip: 20, rKnee: 25, lArm: -45, rArm: 40 },
+          b: { torso: 12, head: 0, lHip: 20, lKnee: -15, rHip: -15, rKnee: 10, lArm: -15, rArm: 20 }
+        },
+        { t: 2.5, ax: 515, ay: 405, bx: 615, by: 418, ballX: 605, ballY: 438,
+          a: { torso: -58, head: -25, lHip: 88, lKnee: -5, rHip: 35, rKnee: 35, lArm: -55, rArm: 45 },
+          b: { torso: 52, head: 20, lHip: -35, lKnee: 35, rHip: 45, rKnee: 20, lArm: 55, rArm: -45 }
+        },
+        { t: 4.5, ax: 640, ay: 410, bx: 700, by: 432, ballX: 730, ballY: 438,
+          a: { torso: -40, head: -10, lHip: 60, lKnee: -25, rHip: 10, rKnee: 15, lArm: -30, rArm: 25 },
+          b: { torso: 75, head: 30, lHip: -25, lKnee: 25, rHip: 30, rKnee: 15, lArm: 70, rArm: -50 }
+        }
+      ]
+    },
     {
       hasFoul: true,
-      foulAt: 3.1,
-      foulReason: "Fallo reale (calcio di punizione diretto): intervento in ritardo sulla gamba dell'avversario senza toccare il pallone.",
-      noFoulReason: ""
+      foulAt: 2.3,
+      foulExplanation: "È fallo (calcio di punizione diretto): il giocatore A interviene in ritardo sull'avversario B senza toccare il pallone.",
+      noFoulExplanation: "",
+      keyframes: [
+        { t: 0.0, ax: 250, ay: 370, bx: 450, by: 365, ballX: 520, ballY: 432,
+          a: { torso: 12, head: 0, lHip: -20, lKnee: 15, rHip: 25, rKnee: -20, lArm: 20, rArm: -20 },
+          b: { torso: 6, head: 0, lHip: 20, lKnee: -15, rHip: -20, rKnee: 15, lArm: -15, rArm: 15 }
+        },
+        { t: 2.3, ax: 545, ay: 398, bx: 585, by: 415, ballX: 660, ballY: 436,
+          a: { torso: -45, head: -20, lHip: 82, lKnee: -5, rHip: 15, rKnee: 20, lArm: -40, rArm: 35 },
+          b: { torso: 45, head: 18, lHip: -30, lKnee: 30, rHip: 40, rKnee: 15, lArm: 50, rArm: -40 }
+        },
+        { t: 4.5, ax: 670, ay: 405, bx: 665, by: 432, ballX: 760, ballY: 438,
+          a: { torso: -20, head: -5, lHip: 45, lKnee: -20, rHip: -10, rKnee: 10, lArm: -20, rArm: 20 },
+          b: { torso: 80, head: 35, lHip: -20, lKnee: 20, rHip: 25, rKnee: 10, lArm: 65, rArm: -55 }
+        }
+      ]
     },
     {
       hasFoul: false,
       foulAt: null,
-      foulReason: "",
-      noFoulReason: "Nessun fallo nei 4 secondi successivi al tuo fischio: contrasto spalla contro spalla leale mentre entrambi corrono sul pallone."
-    },
-    {
-      hasFoul: true,
-      foulAt: 2.6,
-      foulReason: "Fallo reale (trattenuta): il difensore trattiene vistosamente l'attaccante impedendogli di proseguire l'azione.",
-      noFoulReason: ""
-    },
-    {
-      hasFoul: false,
-      foulAt: null,
-      foulReason: "",
-      noFoulReason: "Nessun fallo nei 4 secondi successivi al tuo fischio: il difensore tocca prima il pallone con intervento pulito e l'attaccante cade per proprio slancio."
+      foulExplanation: "",
+      noFoulExplanation: "Nei 4 secondi successivi al tuo fischio non c'è fallo: contrasto spalla contro spalla leale in corsa sul pallone.",
+      keyframes: [
+        { t: 0.0, ax: 260, ay: 368, bx: 340, by: 368, ballX: 420, ballY: 432,
+          a: { torso: 8, head: 0, lHip: 22, lKnee: -18, rHip: -22, rKnee: 15, lArm: -18, rArm: 22 },
+          b: { torso: 8, head: 0, lHip: -22, lKnee: 15, rHip: 22, rKnee: -18, lArm: 22, rArm: -18 }
+        },
+        { t: 2.2, ax: 530, ay: 368, bx: 585, by: 368, ballX: 650, ballY: 432,
+          a: { torso: 10, head: 0, lHip: -25, lKnee: 20, rHip: 25, rKnee: -15, lArm: 20, rArm: -25 },
+          b: { torso: 10, head: 0, lHip: 25, lKnee: -15, rHip: -25, rKnee: 20, lArm: -25, rArm: 20 }
+        },
+        { t: 4.5, ax: 750, ay: 368, bx: 805, by: 368, ballX: 865, ballY: 432,
+          a: { torso: 8, head: 0, lHip: 20, lKnee: -15, rHip: -20, rKnee: 15, lArm: -15, rArm: 20 },
+          b: { torso: 8, head: 0, lHip: -20, lKnee: 15, rHip: 20, rKnee: -15, lArm: 20, rArm: -15 }
+        }
+      ]
     }
   ];
 
-  let sessionIndex = 0;
+  let activeScene = structuredClone(PRESETS[0]);
   let score = 0;
-  let elapsed = 0;
-  let active = false;
+  let running = false;
+  let simTime = 0;
+  let lastTs = null;
+  let rafId = null;
   let whistled = false;
-  let missedFoul = false;
-  let lastTime = null;
-  let raf = null;
-  let current = null;
+  let missedHandled = false;
+  let ytPlayer = null;
+  let ytReady = false;
 
-  const p1 = document.getElementById('p1');
-  const p2 = document.getElementById('p2');
-  const ball = document.getElementById('ball');
-  const matchView = document.getElementById('matchView');
-  const simFrame = document.getElementById('simFrame');
+  const canvas = document.getElementById('rigCanvas');
+  const ctx = canvas.getContext('2d');
 
-  function playWhistle() {
+  // Chiavi salvate in localStorage
+  const ytKeyInput = document.getElementById('ytKey');
+  ytKeyInput.value = localStorage.getItem('yt_api_key') || DEFAULT_YT_KEY;
+  ytKeyInput.addEventListener('change', () => localStorage.setItem('yt_api_key', ytKeyInput.value.trim()));
+
+  const gemKeyInput = document.getElementById('geminiKey');
+  gemKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+  gemKeyInput.addEventListener('change', () => localStorage.setItem('gemini_api_key', gemKeyInput.value.trim()));
+
+  function loadPresetIntoEditor() {
+    const idx = parseInt(document.getElementById('presetSelect').value, 10) || 0;
+    activeScene = structuredClone(PRESETS[idx]);
+    document.getElementById('jsonEditor').value = JSON.stringify(activeScene, null, 2);
+    renderPoseAt(0);
+  }
+
+  function applyEditorJson() {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(2680, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(2920, ctx.currentTime + 0.08);
-      osc.frequency.linearRampToValueAtTime(2620, ctx.currentTime + 0.22);
-      gain.gain.setValueAtTime(0.001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.25);
-    } catch (_) {}
-  }
-
-  function changeMode() {
-    const mode = document.getElementById('modeSelect').value;
-    const isIframe = mode === 'iframe';
-    document.getElementById('presetSim').style.display = isIframe ? 'inline-block' : 'none';
-    document.getElementById('customSimUrl').style.display = isIframe ? 'inline-block' : 'none';
-    document.getElementById('openSimBtn').style.display = isIframe ? 'inline-block' : 'none';
-    matchView.style.display = isIframe ? 'none' : 'block';
-    simFrame.style.display = isIframe ? 'block' : 'none';
-  }
-
-  function applyPresetSim() {
-    const val = document.getElementById('presetSim').value;
-    if (val) {
-      document.getElementById('customSimUrl').value = val;
-      simFrame.src = val;
+      const parsed = JSON.parse(document.getElementById('jsonEditor').value);
+      if (!Array.isArray(parsed.keyframes) || parsed.keyframes.length < 2) {
+        alert("Il JSON deve contenere almeno 2 keyframes.");
+        return;
+      }
+      activeScene = parsed;
+      renderPoseAt(0);
+      setFeedback('', 'JSON applicato', 'Sequenza snodata caricata.');
+    } catch (e) {
+      alert("JSON non valido: " + e.message);
     }
   }
 
-  function loadExternalSim() {
-    const url = document.getElementById('customSimUrl').value.trim();
-    if (!url) return;
-    simFrame.src = url;
+  async function generateJsonWithLLM() {
+    const key = gemKeyInput.value.trim();
+    const promptText = document.getElementById('llmPrompt').value.trim();
+    if (!key) {
+      alert("Inserisci una Gemini API Key per generare nuovo JSON dall'LLM, oppure usa i Preset pronti qui sopra.");
+      return;
+    }
+
+    const schemaHint = `Rispondi SOLO con JSON valido (senza markdown) con questa struttura:
+{"hasFoul":boolean,"foulAt":number|null,"foulExplanation":string,"noFoulExplanation":string,"keyframes":[{"t":number,"ax":number,"ay":number,"bx":number,"by":number,"ballX":number,"ballY":number,"a":{"torso":number,"head":number,"lHip":number,"lKnee":number,"rHip":number,"rKnee":number,"lArm":number,"rArm":number},"b":{"torso":number,"head":number,"lHip":number,"lKnee":number,"rHip":number,"rKnee":number,"lArm":number,"rArm":number}}]}`;
+
+    try {
+      setFeedback('', 'Generazione JSON in corso...', 'L’LLM sta creando i keyframe snodati.');
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${schemaHint}\n\nCanvas 1120x630, suolo a y=440. Istruzione: ${promptText}` }] }]
+        })
+      });
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(clean);
+      activeScene = parsed;
+      document.getElementById('jsonEditor').value = JSON.stringify(parsed, null, 2);
+      renderPoseAt(0);
+      setFeedback('', 'JSON generato dall’LLM', 'Premi Avvia Azione per testarlo.');
+    } catch (err) {
+      setFeedback('err', 'Errore generazione LLM', err.message);
+    }
+  }
+
+  function playWhistle() {
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2700, ac.currentTime);
+      osc.frequency.linearRampToValueAtTime(2950, ac.currentTime + 0.08);
+      osc.frequency.linearRampToValueAtTime(2600, ac.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.001, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.24);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + 0.25);
+    } catch (_) {}
   }
 
   function setFeedback(cls, title, body) {
-    const box = document.getElementById('feedback');
-    box.className = `feedback ${cls}`;
-    box.querySelector('.fb-title').textContent = title;
-    box.querySelector('.fb-body').textContent = body;
+    const el = document.getElementById('feedback');
+    el.className = `feedback ${cls}`;
+    el.querySelector('.fb-title').textContent = title;
+    el.querySelector('.fb-body').textContent = body;
   }
 
-  function addScore(delta, note) {
+  function addScore(delta, msg) {
     score += delta;
     const el = document.getElementById('score');
     el.textContent = score;
     el.style.color = score < 0 ? 'var(--err)' : 'var(--ok)';
 
     const log = document.getElementById('log');
-    if (log.textContent === 'Nessuna decisione ancora.') log.innerHTML = '';
-    const row = document.createElement('div');
-    row.className = 'card';
-    row.textContent = `${delta > 0 ? '+' + delta : delta} pt — ${note}`;
-    log.prepend(row);
+    if (log.textContent === 'Nessun evento.') log.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.textContent = `${delta > 0 ? '+' + delta : delta} pt — ${msg}`;
+    log.prepend(div);
   }
 
-  function startSession() {
-    current = FIXED_SESSIONS[sessionIndex % FIXED_SESSIONS.length];
-    sessionIndex++;
-    elapsed = 0;
-    active = true;
+  function onSourceChange() {
+    const isYt = document.getElementById('sourceType').value === 'yt';
+    document.getElementById('ytControls').style.display = isYt ? 'flex' : 'none';
+    canvas.style.display = isYt ? 'none' : 'block';
+    document.getElementById('ytPlayerBox').style.display = isYt ? 'block' : 'none';
+    if (isYt && !ytPlayer && typeof YT !== 'undefined') {
+      ytPlayer = new YT.Player('ytPlayer', {
+        height: '100%',
+        width: '100%',
+        videoId: 'dQw4w9WgXcQ',
+        events: { onReady: () => { ytReady = true; } }
+      });
+    }
+  }
+
+  async function autoFetchYouTube() {
+    const key = ytKeyInput.value.trim();
+    const q = document.getElementById('ytQuery').value;
+    if (!key) {
+      alert("Inserisci la YouTube API Key.");
+      return;
+    }
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=15&q=${encodeURIComponent(q)}&type=video&videoEmbeddable=true&key=${key}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.error) {
+        setFeedback('err', 'Errore API YouTube', data.error.message);
+        return;
+      }
+      const items = data.items || [];
+      if (!items.length) {
+        setFeedback('warn', 'Nessun video trovato', 'Prova un’altra categoria.');
+        return;
+      }
+      const pick = items[Math.floor(Math.random() * items.length)];
+      if (ytPlayer && ytReady) {
+        ytPlayer.loadVideoById(pick.id.videoId);
+      }
+      setFeedback('', 'Video caricato automaticamente', pick.snippet.title);
+    } catch (e) {
+      setFeedback('err', 'Errore ricerca video', e.message);
+    }
+  }
+
+  function startRound() {
+    running = true;
+    simTime = 0;
     whistled = false;
-    missedFoul = false;
-
+    missedHandled = false;
     setFeedback('', 'Azione in corso', 'Osserva senza avvisi e decidi quando fischiare.');
-    if (raf) cancelAnimationFrame(raf);
-    lastTime = performance.now();
-    raf = requestAnimationFrame(step);
+    if (rafId) cancelAnimationFrame(rafId);
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(loop);
   }
 
-  function step(now) {
-    if (!active) return;
-    const dt = Math.min(0.1, (now - lastTime) / 1000);
-    lastTime = now;
-    elapsed += dt;
+  function loop(ts) {
+    if (!running) return;
+    const dt = Math.min(0.08, (ts - lastTs) / 1000);
+    lastTs = ts;
+    simTime += dt;
 
-    animateField(elapsed, current);
+    if (document.getElementById('sourceType').value === 'rig') {
+      renderPoseAt(simTime);
+    }
 
-    if (current.hasFoul) {
-      const deadline = current.foulAt + 4.0;
-      if (elapsed > deadline && !whistled && !missedFoul) {
-        missedFoul = true;
-        active = false;
+    const maxT = activeScene.keyframes[activeScene.keyframes.length - 1]?.t || 5.0;
+
+    if (activeScene.hasFoul && typeof activeScene.foulAt === 'number') {
+      if (simTime > activeScene.foulAt + 4.0 && !whistled && !missedHandled) {
+        missedHandled = true;
+        running = false;
         addScore(-1, 'fallo non fischiato nei 4 secondi');
-        setFeedback('err', 'Fallo mancato (-1 punto)', current.foulReason);
+        setFeedback('err', 'Fallo mancato (-1 punto)', activeScene.foulExplanation || 'Era fallo e non hai fischiato entro 4 secondi.');
         return;
       }
     }
 
-    if (elapsed >= 7.5) {
-      active = false;
-      if (!current.hasFoul) {
-        addScore(0, 'azione regolare gestita senza fischio');
-        setFeedback('ok', 'Azione regolare', current.noFoulReason);
+    if (simTime >= maxT) {
+      running = false;
+      if (!activeScene.hasFoul) {
+        addScore(0, 'azione regolare gestita');
+        setFeedback('ok', 'Nessun fallo', activeScene.noFoulExplanation || 'Azione regolare senza fallo.');
       }
       return;
     }
 
-    raf = requestAnimationFrame(step);
+    rafId = requestAnimationFrame(loop);
   }
 
   function blowWhistle() {
     playWhistle();
-    if (!active || !current || whistled) return;
+    if (!running || whistled) return;
 
-    if (current.hasFoul) {
-      const deadline = current.foulAt + 4.0;
-      if (elapsed >= current.foulAt && elapsed <= deadline) {
+    if (activeScene.hasFoul && typeof activeScene.foulAt === 'number') {
+      if (simTime >= activeScene.foulAt && simTime <= activeScene.foulAt + 4.0) {
         whistled = true;
-        active = false;
-        addScore(+1, 'fallo reale fischiato in tempo');
-        setFeedback('ok', 'Fallo fischiato (+1 punto)', current.foulReason);
-      } else if (elapsed < current.foulAt) {
+        running = false;
+        addScore(+1, 'fallo fischiato entro 4 secondi');
+        setFeedback('ok', 'Fallo fischiato! (+1 punto)', activeScene.foulExplanation);
+      } else if (simTime < activeScene.foulAt) {
         whistled = true;
-        active = false;
-        addScore(-2, 'fischio prima del contatto');
-        setFeedback('warn', 'Fischio a vuoto (-2 punti)', 'Hai fischiato prima che avvenisse il contatto di gioco.');
+        running = false;
+        addScore(-2, 'fischio prima del fallo');
+        setFeedback('warn', 'Fischio a vuoto (-2 punti)', 'Hai fischiato prima che avvenisse il contatto.');
       }
     } else {
       whistled = true;
-      active = false;
+      running = false;
       addScore(-2, 'fischio senza fallo');
-      setFeedback('warn', 'Fischio a vuoto (-2 punti)', current.noFoulReason);
+      setFeedback('warn', 'Fischio a vuoto (-2 punti)', activeScene.noFoulExplanation || 'Nei 4 secondi successivi non c’era alcun fallo.');
     }
   }
 
-  function animateField(t, ep) {
-    const w = matchView.clientWidth;
-    const h = matchView.clientHeight;
-    const prog = Math.min(1, t / 7.0);
+  function lerp(a, b, u) { return a + (b - a) * u; }
 
-    let x1 = w * (0.18 + prog * 0.62);
-    let y1 = h * (0.55 + Math.sin(t * 4.5) * 0.06);
-    let x2 = w * (0.34 + prog * 0.46);
-    let y2 = h * (0.53 + Math.cos(t * 3.8) * 0.05);
-    let bx = x1 + 26;
-    let by = y1 + 22;
+  function interpolatePose(kfs, t) {
+    if (!kfs || !kfs.length) return null;
+    if (t <= kfs[0].t) return kfs[0];
+    if (t >= kfs[kfs.length - 1].t) return kfs[kfs.length - 1];
 
-    let rot1 = 0;
-    let rot2 = 0;
+    let i = 0;
+    while (i < kfs.length - 1 && t > kfs[i + 1].t) i++;
+    const k0 = kfs[i];
+    const k1 = kfs[i + 1];
+    const u = Math.max(0, Math.min(1, (t - k0.t) / Math.max(0.0001, k1.t - k0.t)));
 
-    if (ep && ep.hasFoul && t >= ep.foulAt) {
-      rot1 = -38;
-      y1 += 14;
-      rot2 = -20;
-    }
+    const interpJoints = (j0, j1) => {
+      const out = {};
+      for (const key of Object.keys(j0)) {
+        out[key] = lerp(j0[key], j1[key], u);
+      }
+      return out;
+    };
 
-    p1.style.left = `${x1}px`;
-    p1.style.top = `${y1}px`;
-    p1.style.transform = `translate(-50%, -50%) rotate(${rot1}deg)`;
-
-    p2.style.left = `${x2}px`;
-    p2.style.top = `${y2}px`;
-    p2.style.transform = `translate(-50%, -50%) rotate(${rot2}deg)`;
-
-    ball.style.left = `${bx}px`;
-    ball.style.top = `${by}px`;
+    return {
+      ax: lerp(k0.ax, k1.ax, u),
+      ay: lerp(k0.ay, k1.ay, u),
+      bx: lerp(k0.bx, k1.bx, u),
+      by: lerp(k0.by, k1.by, u),
+      ballX: lerp(k0.ballX, k1.ballX, u),
+      ballY: lerp(k0.ballY, k1.ballY, u),
+      a: interpJoints(k0.a, k1.a),
+      b: interpJoints(k0.b, k1.b)
+    };
   }
 
-  function resetScore() {
+  function renderPoseAt(t) {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Campo
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(0.55, '#15803d');
+    grad.addColorStop(1, '#14532d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 440);
+    ctx.lineTo(w, 440);
+    ctx.stroke();
+
+    const pose = interpolatePose(activeScene.keyframes, t);
+    if (!pose) return;
+
+    drawArticulatedPlayer(pose.ax, pose.ay, pose.a, '#dc2626', '#ffffff');
+    drawArticulatedPlayer(pose.bx, pose.by, pose.b, '#2563eb', '#facc15');
+    drawSoccerBall(pose.ballX, pose.ballY, t * 8);
+  }
+
+  // Giocatore totalmente snodato: busto, testa, 2 braccia (spalla+gomito), 2 gambe (anca+ginocchio)
+  function drawArticulatedPlayer(hipX, hipY, j, shirtColor, shortsColor) {
+    const deg = (d) => (d * Math.PI) / 180;
+
+    ctx.save();
+    ctx.translate(hipX, hipY);
+    ctx.rotate(deg(j.torso || 0));
+
+    const shoulderY = -44;
+    const thighLen = 26;
+    const shinLen = 25;
+    const upperArmLen = 20;
+    const foreArmLen = 18;
+
+    // Gamba posteriore (sinistra)
+    drawLimb(0, 0, deg(j.lHip || 0), thighLen, deg(j.lKnee || 0), shinLen, shortsColor, '#f1c27d', 8);
+
+    // Braccio posteriore (sinistro)
+    drawLimb(0, shoulderY + 4, deg(j.lArm || 0), upperArmLen, deg((j.lArm || 0) * 0.6), foreArmLen, shirtColor, '#f1c27d', 6);
+
+    // Busto
+    ctx.fillStyle = shirtColor;
+    ctx.beginPath();
+    ctx.roundRect(-12, shoulderY, 24, 46, 6);
+    ctx.fill();
+
+    // Testa snodata
+    ctx.save();
+    ctx.translate(0, shoulderY - 12);
+    ctx.rotate(deg(j.head || 0));
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(0, -3, 11, Math.PI, 0);
+    ctx.fill();
+    ctx.restore();
+
+    // Gamba anteriore (destra)
+    drawLimb(0, 0, deg(j.rHip || 0), thighLen, deg(j.rKnee || 0), shinLen, shortsColor, '#f1c27d', 8);
+
+    // Braccio anteriore (destro)
+    drawLimb(0, shoulderY + 4, deg(j.rArm || 0), upperArmLen, deg((j.rArm || 0) * 0.6), foreArmLen, shirtColor, '#f1c27d', 6);
+
+    ctx.restore();
+  }
+
+  function drawLimb(x0, y0, ang1, len1, ang2, len2, col1, col2, width) {
+    const x1 = x0 + Math.sin(ang1) * len1;
+    const y1 = y0 + Math.cos(ang1) * len1;
+    const x2 = x1 + Math.sin(ang1 + ang2) * len2;
+    const y2 = y1 + Math.cos(ang1 + ang2) * len2;
+
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = col1;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+
+    ctx.strokeStyle = col2;
+    ctx.lineWidth = Math.max(4, width - 1);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Articolazione visibile
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(x1, y1, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawSoccerBall(x, y, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function resetAll() {
     score = 0;
-    active = false;
+    running = false;
     document.getElementById('score').textContent = '0';
     document.getElementById('score').style.color = 'var(--ok)';
-    document.getElementById('log').innerHTML = 'Nessuna decisione ancora.';
-    setFeedback('', 'Punteggio azzerato', 'Premi Avvia Azione per ricominciare.');
+    document.getElementById('log').innerHTML = 'Nessun evento.';
+    setFeedback('', 'Reset completato', 'Premi Avvia Azione per ricominciare.');
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') {
+    if (e.code === 'Space' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') {
       e.preventDefault();
       blowWhistle();
     }
   });
 
-  animateField(0, FIXED_SESSIONS[0]);
+  loadPresetIntoEditor();
 </script>
 </body>
 </html>
